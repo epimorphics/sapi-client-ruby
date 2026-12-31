@@ -16,11 +16,6 @@ class CapturingLogger
   end
 end
 
-# Pretend to include the Json Logger
-module JsonRailsLogger
-  REQUEST_ID = 'mock-thread-var'
-end
-
 module SapiClient
   class SapiEndpointTest < Minitest::Test
     describe 'Instance' do
@@ -221,6 +216,15 @@ module SapiClient
       end
 
       describe 'request identification' do
+        before do
+          @previous_request_id = Thread.current[:request_id]
+          Thread.current[:request_id] = nil
+        end
+
+        after do
+          Thread.current[:request_id] = @previous_request_id
+        end
+
         it 'should not pass along the `X-Request-ID` if not defined' do
           VCR.use_cassette('sapi_instance.request_id_no_header') do
             logger = CapturingLogger.new
@@ -237,7 +241,7 @@ module SapiClient
 
         it 'should pass along the `X-Request-ID` if defined' do
           VCR.use_cassette('sapi_instance.request_id_no_header') do
-            Thread.current[JsonRailsLogger::REQUEST_ID] = 'Wimbledon-99-bus'
+            Thread.current[:request_id] = 'Wimbledon-99-bus'
             logger = CapturingLogger.new
 
             instance = SapiClient::Instance.new(base_url)
@@ -248,8 +252,6 @@ module SapiClient
             headers = logger.request.headers
             _(headers.keys).must_include('X-Request-ID')
             _(headers['X-Request-ID']).must_equal('Wimbledon-99-bus')
-          ensure
-            Thread.current[JsonRailsLogger::REQUEST_ID] = nil
           end
         end
       end

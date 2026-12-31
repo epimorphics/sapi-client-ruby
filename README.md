@@ -340,6 +340,26 @@ endpoint_values =
 collection = endpoint_values.to_a
 ```
 
+#### Forwarding a request ID
+
+When `Thread.current[:request_id]` is set, the client sends it in the
+`X-Request-ID` header. If it is unset, the client omits the header.
+
+A Rails controller can use an `around_action` to set the ID for the duration
+of a request and restore the previous value when the action finishes.
+
+```ruby
+around_action do |controller, action|
+  previous_id = Thread.current[:request_id]
+  begin
+    Thread.current[:request_id] = controller.request.request_id
+    action.call
+  ensure
+    Thread.current[:request_id] = previous_id
+  end
+end
+```
+
 #### Instrumentation through `ActiveSupport::Notification`
 
 To assist with adding Prometheus monitoring of an application's interaction with
