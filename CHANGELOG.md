@@ -2,6 +2,11 @@
 
 All notable changes will be documented in this file.
 
+## 1.4.2 - Unreleased
+
+- Forward `Thread.current[:request_id]` as `X-Request-ID` without requiring
+  a logging gem [#83](https://github.com/epimorphics/sapi-client-ruby/issues/83).
+
 ## 1.4.1 - 2026-07
 
 - (Bogdan) Moved development dependencies from `gemspec` to `Gemfile` and updated

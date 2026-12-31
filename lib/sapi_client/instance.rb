@@ -149,7 +149,7 @@ module SapiClient
     end
 
     def request_id
-      defined?(JsonRailsLogger) && Thread.current[JsonRailsLogger::REQUEST_ID]
+      Thread.current[:request_id]
     end
 
     def instrument_response(response, start_time)
